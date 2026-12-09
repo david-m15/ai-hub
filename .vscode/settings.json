@@ -1,0 +1,10 @@
+{
+    "python.analysis.extraPaths": [
+        "c:\\Users\\dmac2.DAVID.000\\.vscode-insiders\\extensions\\ms-security.ms-sentinel-2.4.0\\python",
+        "c:\\Users\\dmac2.DAVID.000\\.vscode-insiders\\extensions\\ms-security.ms-sentinel-2.4.1\\python",
+        "c:\\Users\\dmac2.DAVID.000\\.vscode-insiders\\extensions\\ms-security.ms-sentinel-2.4.2\\python",
+        "c:\\Users\\dmac2.DAVID.000\\.vscode-insiders\\extensions\\ms-security.ms-sentinel-2.5.0\\python"
+    ],
+    "python-envs.defaultEnvManager": "ms-python.python:system",
+    "markdown.validate.enabled": true
+}

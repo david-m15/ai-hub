@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+.env
+.env.local
+*.log
+prisma/*.db
+prisma/*.db-journal
+*.tsbuildinfo
+__azurite_db_*
+__blobstorage__
