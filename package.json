@@ -17,6 +17,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@types/pg": "^8.15.5",
+    "dotenv": "^18.0.10",
     "next": "^16.4.6",
     "next-auth": "^4.24.11",
     "pg": "^8.16.3",

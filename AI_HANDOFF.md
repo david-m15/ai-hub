@@ -20,6 +20,14 @@ No task is currently queued.
 
 - **Agent:** Codex
 - **Date:** 2026-12-28
+- **Summary:** Added dotenv loading to the Prisma 7 config so Prisma CLI commands read the existing `.env.local` Neon configuration while secrets remain untracked.
+- **Files changed:** `prisma.config.ts`, `package.json`, `package-lock.json`, `AI_HANDOFF.md`
+- **Checks run:** `npx.cmd prisma generate` passed and confirmed `.env.local` injection; `npm.cmd run typecheck` passed.
+- **Next suggestion:** Run `npm.cmd run db:push` only when you intentionally want to apply schema changes to Neon.
+- **Server state:** Development server remains stopped.
+
+- **Agent:** Codex
+- **Date:** 2026-12-28
 - **Summary:** Upgraded Prisma from 6.19.3 to 7.10.1 and migrated the app to Prisma 7 configuration. The database URL now lives in `prisma.config.ts`, and the runtime uses Prisma’s PostgreSQL adapter. The earlier security hardening changes remain included.
 - **Files changed:** `package.json`, `package-lock.json`, `prisma/schema.prisma`, `prisma.config.ts`, `lib/prisma.ts`, plus the previously hardened API and security files.
 - **Checks run:** `npx.cmd prisma generate` passed; `npm.cmd run typecheck` passed; `npm.cmd run build` passed. `npm.cmd audit --omit=dev` still reports Prisma 7 transitive `effect` and `mysql2` advisories plus a moderate `semver` advisory; the available automatic remediation requires a Prisma 8 upgrade that is not currently available as a matching CLI/adapter release in the registry.
