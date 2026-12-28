@@ -2,10 +2,13 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { authOptions } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit, getClientKey, rateLimitResponse } from "@/lib/rate-limit";
 
 type ImportedMessage = { role: "user" | "assistant"; content: string };
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(getClientKey(request, "chat-import"), 20, 60_000);
+  if (!rate.allowed) return rateLimitResponse(rate.retryAfterSeconds);
   const session = await getServerSession(authOptions);
   if (!session?.user?.email) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -20,6 +23,9 @@ export async function POST(request: Request) {
     : [];
 
   if (!messages.length) return NextResponse.json({ error: "At least one valid message is required." }, { status: 400 });
+  if (messages.some((message) => message.content.length > 20_000) || messages.reduce((total, message) => total + message.content.length, 0) > 100_000) {
+    return NextResponse.json({ error: "That imported chat is too large." }, { status: 413 });
+  }
   const user = await prisma.user.findUnique({ where: { email: session.user.email } });
   if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
 

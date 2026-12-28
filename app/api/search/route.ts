@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit, getClientKey, rateLimitResponse } from "@/lib/rate-limit";
 
 type SearchResult = { title: string; url: string; snippet: string };
 
@@ -40,6 +41,8 @@ function parseHtmlResults(html: string): SearchResult[] {
 }
 
 export async function GET(request: Request) {
+  const rate = checkRateLimit(getClientKey(request, "search"), 20, 60_000);
+  if (!rate.allowed) return rateLimitResponse(rate.retryAfterSeconds);
   const query = new URL(request.url).searchParams.get("q")?.trim() || "";
   if (!query) return NextResponse.json({ error: "Enter something to search for." }, { status: 400 });
   if (query.length > 200) return NextResponse.json({ error: "Searches must be 200 characters or fewer." }, { status: 400 });

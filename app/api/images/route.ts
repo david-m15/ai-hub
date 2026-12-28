@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { checkRateLimit, getClientKey, rateLimitResponse } from "@/lib/rate-limit";
 
 const HORDE_URL = "https://aihorde.net/api";
 const ANONYMOUS_KEY = "0000000000";
@@ -8,6 +9,8 @@ function hordeHeaders(apiKey: string) {
 }
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(getClientKey(request, "images"), 5, 10 * 60_000);
+  if (!rate.allowed) return rateLimitResponse(rate.retryAfterSeconds);
   const body = await request.json().catch(() => ({})) as { prompt?: unknown };
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
   if (!prompt) return NextResponse.json({ error: "Describe the image you want to create." }, { status: 400 });

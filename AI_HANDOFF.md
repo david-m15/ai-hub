@@ -18,6 +18,14 @@ No task is currently queued.
 
 ## Latest update
 
+- **Agent:** Codex
+- **Date:** 2026-12-28
+- **Summary:** Upgraded Prisma from 6.19.3 to 7.10.1 and migrated the app to Prisma 7 configuration. The database URL now lives in `prisma.config.ts`, and the runtime uses Prisma’s PostgreSQL adapter. The earlier security hardening changes remain included.
+- **Files changed:** `package.json`, `package-lock.json`, `prisma/schema.prisma`, `prisma.config.ts`, `lib/prisma.ts`, plus the previously hardened API and security files.
+- **Checks run:** `npx.cmd prisma generate` passed; `npm.cmd run typecheck` passed; `npm.cmd run build` passed. `npm.cmd audit --omit=dev` still reports Prisma 7 transitive `effect` and `mysql2` advisories plus a moderate `semver` advisory; the available automatic remediation requires a Prisma 8 upgrade that is not currently available as a matching CLI/adapter release in the registry.
+- **Next suggestion:** Keep Prisma 7.10.1 as the verified compatible version and revisit the remaining transitive advisories when Prisma publishes a matching fixed release.
+- **Server state:** Development server remains stopped.
+
 - **Agent:** Copilot SDK
 - **Date:** 2026-12-08
 - **Summary:** Expanded AI.com with a saved prompt library (create, edit, delete, and reuse), made saved prompts available through the command palette, added a multi-line chat composer with Enter-to-send and Shift+Enter newline behavior, and made the edit-last-prompt action directly accessible. Saved prompts are scoped to the signed-in account in this browser.

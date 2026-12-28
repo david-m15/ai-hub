@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { authOptions } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit, getClientKey, rateLimitResponse } from "@/lib/rate-limit";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 type ChatRequest = {
@@ -17,6 +18,8 @@ type ChatRequest = {
 };
 
 export async function POST(request: Request) {
+  const rate = checkRateLimit(getClientKey(request, "chat"), 30, 60_000);
+  if (!rate.allowed) return rateLimitResponse(rate.retryAfterSeconds);
   const body = (await request.json()) as ChatRequest;
   const isGuest = body.guest === true;
   const session = await getServerSession(authOptions);
@@ -26,6 +29,9 @@ export async function POST(request: Request) {
   const messages = body.messages?.filter((message) =>
     (message.role === "user" || message.role === "assistant") && typeof message.content === "string",
   );
+  if (messages && (messages.length > 100 || messages.some((message) => message.content.length > 20_000) || messages.reduce((total, message) => total + message.content.length, 0) > 100_000)) {
+    return NextResponse.json({ error: "That chat request is too large." }, { status: 413 });
+  }
   if (!chatId || !messages?.length) return NextResponse.json({ error: "Invalid chat request" }, { status: 400 });
 
   const chat = isGuest ? null : await prisma.chat.findFirst({ where: { id: chatId, user: { email: userEmail! } } });

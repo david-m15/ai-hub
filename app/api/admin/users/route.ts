@@ -10,6 +10,8 @@ async function getAdminSession(request: Request) {
   const session = await getServerSession(authOptions);
   const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!session?.user?.email || !token || !verifyAdminToken(token, session.user.email)) return null;
+  const allowedEmails = (process.env.ADMIN_EMAILS || "").split(",").map((email) => email.trim().toLowerCase()).filter(Boolean);
+  if (allowedEmails.length && !allowedEmails.includes(session.user.email.toLowerCase())) return null;
   return session;
 }
 

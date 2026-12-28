@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/auth";
+import { checkRateLimit, getClientKey, rateLimitResponse } from "@/lib/rate-limit";
 
 const execFileAsync = promisify(execFile);
 const RECOMMENDED_DOWNLOADS = new Set([
@@ -33,6 +36,10 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.email) return NextResponse.json({ error: "Sign in to manage models." }, { status: 401 });
+  const rate = checkRateLimit(getClientKey(request, "models"), 10, 10 * 60_000);
+  if (!rate.allowed) return rateLimitResponse(rate.retryAfterSeconds);
   const body = await request.json().catch(() => ({})) as { model?: unknown; action?: unknown };
   const model = typeof body.model === "string" ? body.model.trim() : "";
   if (!model || !/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,119}$/.test(model)) {

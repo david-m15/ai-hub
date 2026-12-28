@@ -4,6 +4,7 @@ import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/password";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const providers: NextAuthOptions["providers"] = [];
 
@@ -27,6 +28,8 @@ providers.push(
       const email = credentials?.email?.trim().toLowerCase();
       const password = credentials?.password;
       if (!email || !password) return null;
+      const rate = checkRateLimit(`credentials:${email}`, 10, 15 * 60_000);
+      if (!rate.allowed) return null;
 
       const user = await prisma.user.findUnique({ where: { email } });
       if (!user?.passwordHash || !(await verifyPassword(password, user.passwordHash))) return null;
